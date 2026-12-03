@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"math/rand"
 )
 
 type Task struct {
@@ -10,49 +9,67 @@ type Task struct {
 	Title     string
 	Completed bool
 }
+type TaskManager struct {
+	taskMap map[int]Task
+	nextID  int
+}
 
-var taskMap map[int]Task = make(map[int]Task)
+func NewTaskManager() *TaskManager {
+	return &TaskManager{
+		taskMap: make(map[int]Task),
+		nextID:  0,
+	}
+}
+func (t *TaskManager) CreateTask(title string, completed bool) (Task, error) {
+	if title == "" {
+		return Task{}, fmt.Errorf("empty title")
+	}
+	t.nextID++
+	id := t.nextID
+	returnTask := Task{
+		ID:        id,
+		Title:     title,
+		Completed: completed,
+	}
 
-func (t *Task) CreateTask(Title string, Completed bool) (*Task, error) {
-	ID := rand.Intn(1000000000000000)
-	returnTask := &Task{
-		ID:        ID,
-		Title:     Title,
-		Completed: Completed,
-	}
-	if taskVal, ok := taskMap[ID]; ok {
-		return &taskVal, fmt.Errorf("Task with current ID already exists.Retry Again.")
-	} else {
-		taskMap[ID] = *returnTask
-	}
+	t.taskMap[id] = returnTask
 	return returnTask, nil
 }
 
-func (t *Task) UpdateTask(ID int, Title string, Completed bool) error {
-	returnTask := &Task{
-		ID:        ID,
-		Title:     Title,
-		Completed: Completed,
+func (t *TaskManager) UpdateTask(id int, title string, completed bool) error {
+	if title == "" {
+		return fmt.Errorf("empty title")
 	}
-	if _, ok := taskMap[ID]; ok {
-		taskMap[ID] = *returnTask
-	} else {
-		fmt.Printf("no such Task of that ID;nothing updated")
-		return fmt.Errorf("error while updating.ID doesnot exist")
+	returnTask := Task{
+		ID:        id,
+		Title:     title,
+		Completed: completed,
 	}
-	return nil
-}
-func (t *Task) DeleteByID(ID int) {
-	delete(taskMap, ID)
+	if _, ok := t.taskMap[id]; ok {
+		t.taskMap[id] = returnTask
+		return nil
+	}
+
+	return fmt.Errorf("error while updating.ID doesnot exist")
 
 }
+func (t *TaskManager) DeleteByID(id int) error {
 
-func (t *Task) GetByID(ID int) (Task, error) {
+	if _, ok := t.taskMap[id]; ok {
 
-	if taskVal, ok := taskMap[ID]; ok {
+		delete(t.taskMap, id)
+		return nil
+	}
+	return fmt.Errorf("couldnot find ID")
+
+}
+
+func (t *TaskManager) GetByID(id int) (Task, error) {
+
+	if taskVal, ok := t.taskMap[id]; ok {
 		return taskVal, nil
 	}
-	return Task{}, fmt.Errorf("non existing ID")
+	return Task{}, fmt.Errorf("non existing id")
 }
 
 func main() {
