@@ -1,6 +1,9 @@
 package main
 
-import "slices"
+import (
+	"slices"
+	"sort"
+)
 
 func carFleet(target int, position []int, speed []int) int {
 	n := len(position)
@@ -29,6 +32,39 @@ func carFleet(target int, position []int, speed []int) int {
 		}
 		if len(timeStack) == 0 {
 			timeStack = append(timeStack, time[i])
+		}
+	}
+
+	return len(timeStack)
+}
+
+type Car struct {
+	position int
+	speed    int
+}
+
+func BetterSolution(target int, position []int, speed []int) int {
+	n := len(position)
+	cars := make([]Car, n)
+
+	for i := 0; i < n; i++ {
+		cars[i] = Car{
+			position: position[i],
+			speed:    speed[i],
+		}
+	}
+
+	sort.Slice(cars, func(i, j int) bool {
+		return cars[i].position < cars[j].position
+	})
+
+	var timeStack []float64
+
+	for i := n - 1; i >= 0; i-- {
+		arrivalTime := float64(target-cars[i].position) / float64(cars[i].speed)
+
+		if len(timeStack) == 0 || arrivalTime > timeStack[len(timeStack)-1] {
+			timeStack = append(timeStack, arrivalTime)
 		}
 	}
 
